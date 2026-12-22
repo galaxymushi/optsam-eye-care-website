@@ -8,8 +8,8 @@ Owner: galaxymushi (account renamed from galaxymushizo-netizen). Content languag
 - Live: https://galaxymushi.github.io/optsam-eye-care-website/
 - `main` — source code (this branch)
 - `gh-pages` — built output ONLY. GitHub Pages build_type is "legacy" with source branch `gh-pages`.
-- **There is NO CI (no GitHub Actions). Every deploy is a manual build + push to `gh-pages`.**
-- Commit source changes to `main` first, then deploy the build to `gh-pages`.
+- **Deploy is automatic.** `.github/workflows/deploy.yml` builds the site on every push to `main` (or a manual run) and publishes `dist/` to `gh-pages`.
+- Adding a blog post means adding one markdown file to `src/content/blog/` and pushing to `main`; the workflow rebuilds and publishes the site.
 
 ## Commands
 
@@ -49,32 +49,26 @@ authorRole: "Optometrist & Mwanzilishi, Optsam Eye Care"
 Maudhui kwa markdown. `##` vitowe ni sections.
 ```
 
-Then rebuild. Nothing else needs editing — the banner, floating card and blog index pick it up automatically.
+Then commit and push to `main`. Nothing else needs editing — the GitHub Actions workflow builds the site, the banner, floating card and blog index pick the new post up automatically, and `gh-pages` is updated.
 
-## Deploy (manual, run after every change)
+## Deploy (automatic)
+
+Every push to `main` (including a new blog post) triggers `.github/workflows/deploy.yml`:
+
+1. `npm ci`
+2. `npm run build` → `dist/`
+3. Publish `dist/` to `gh-pages` with `peaceiris/actions-gh-pages`
+
+You can also run it by hand: `gh workflow run deploy.yml --repo galaxymushi/optsam-eye-care-website`.
+
+Check the last run with:
 
 ```bash
-# 1. Commit source to main first
-git add <files> && git commit -m "..." && git push origin main
-
-# 2. Build
-npx astro build
-
-# 3. Publish dist/ to gh-pages
-git fetch origin gh-pages:gh-pages
-git worktree add ../ghpages-deploy gh-pages
-cd ../ghpages-deploy
-find . -mindepth 1 -maxdepth 1 -not -name '.git' -not -name '.nojekyll' -exec rm -rf {} +
-cp -r ../optsam-eye-care-website/dist/. .
-git add -A && git commit -m "Deploy: <what changed>" && git push origin gh-pages
-cd ../optsam-eye-care-website
-git worktree remove --force ../ghpages-deploy || git worktree prune
-
-# 4. Verify
+gh run list --repo galaxymushi/optsam-eye-care-website --limit 3
 gh api repos/galaxymushi/optsam-eye-care-website/pages/builds/latest --jq '{status, commit}'
 ```
 
-GitHub Pages CDN may serve stale pages for up to ~10 minutes after deploy.
+GitHub Pages CDN may serve stale pages for up to ~10 minutes after deploy. `public/.nojekyll` is copied into `dist/` so `gh-pages` always keeps its `.nojekyll` file.
 
 ## Structure
 

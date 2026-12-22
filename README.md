@@ -62,7 +62,13 @@ The site is hosted on GitHub Pages. The production build in `dist/` is published
 
 The GitHub account was renamed from `galaxymushizo-netizen` to `galaxymushi`, so the Pages address follows the new username. The repository was also renamed from `galaxymushizo-netizen.github.io` (a user-site) to `optsam-eye-care-website`, so `base` must stay in sync in `astro.config.mjs` (`base: '/optsam-eye-care-website/'`).
 
-### Manual deploy steps
+### Automatic deploy
+
+Every push to `main` runs `.github/workflows/deploy.yml`: it installs dependencies, builds the site with Astro and publishes `dist/` to the `gh-pages` branch. To publish a new blog post, add a markdown file under `src/content/blog/` and push to `main`; the homepage banner, floating update card and blog index pick up the post with the newest `pubDate`.
+
+You can also run the workflow by hand from the Actions tab or with `gh workflow run deploy.yml`.
+
+Manual fallback:
 
 ```bash
 npm run build
